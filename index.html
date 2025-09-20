@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <form class="formulario">
+        <input type="text"  class="busqueda"    placeholder="ciudad o estado">
+        <ul class="sugerencias">
+            <li>filtra por ciudad</li>
+            <li>o estado</li>
+        </ul>
+
+    </form>
+
+
+
+    <script>
+        const endpoint = 'https://gist.githubusercontent.com/Miserlou/c5cd8364bf9b2420bb29/raw/2bf258763cdddd704f8ffd3ea9a3e81d25e2c6f6/cities.json';
+
+
+        const ciudades=[];
+        fetch(endpoint)
+        .then(blob =>blob.json())
+        .then(data =>ciudades.push(...data))
+
+
+        function encuentraCoincidencias(palabraEncontrada,ciudades){
+            return ciudades.filter(lugar => {
+                const regex = new RegExp(palabraEncontrada,`gi`); //'g': búsqueda global (encuentra todas las apariciones).'i': insensible a mayúsculas y minúsculas.
+                return lugar.city.match(regex) || lugar.state.match(regex);
+            }
+        )}
+
+
+        
+        function numeroConComas(x) {
+        return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        /*/ ... /g: define una expresión regular con la bandera global g, lo que significa que buscará todas las coincidencias, no solo la primera.
+        \B:
+        Significa "no límite de palabra" (lo contrario de \b).
+        Evita poner la coma al principio del número (por ejemplo, antes del primer dígito).
+        (?=(\d{3})+(?!\d)):
+        Esto es una "lookahead positiva", lo que quiere decir: “busca una posición donde después vengan grupos de 3 dígitos”.
+        (\d{3})+ busca uno o más grupos de 3 dígitos.
+        (?!\d) asegura que no haya más dígitos después, para no romper los grupos (esto evita cosas como separar 12345 como 12,345 en lugar de 1,23,45). */
+}
+
+
+    function mostrarResultados(){
+        const matchArray = encuentraCoincidencias(this.value, ciudades);
+  const html = matchArray.map(lugar => {
+    const regex = new RegExp(this.value, 'gi');
+    const nombreCiudad = lugar.city.replace(regex, `<span class="hl">${this.value}</span>`);
+    const nombreEstado = lugar.state.replace(regex, `<span class="hl">${this.value}</span>`);
+    return `
+      <li>
+        <span class="name">${nombreCiudad}, ${nombreEstado}</span>
+        <span class="population">${numeroConComas(lugar.population)}</span>
+      </li>
+    `;
+  }).join('');
+  sugerencias.innerHTML = html;
+}
+
+const searchInput = document.querySelector('.busqueda');
+const sugerencias = document.querySelector('.sugerencias');
+
+searchInput.addEventListener('change', mostrarResultados);
+searchInput.addEventListener('keyup', mostrarResultados);
+
+    
+    </script>
+</body>
+</html>
